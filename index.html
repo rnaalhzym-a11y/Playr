@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>موقع استبدال</title>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <style>
+    body {
+      background-color: #f0f0f0;
+      font-family: 'Arial', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      direction: rtl;
+      margin: 0;
+    }.container {
+  background-color: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  width: 90%;
+  max-width: 350px;
+  text-align: center;
+}
+
+.logo {
+  font-size: 24px;
+  color: #4CAF50;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+input, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+button {
+  background-color: #4CAF50;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #45a049;
+}
+
+.message {
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+.success {
+  color: green;
+  margin-top: 10px;
+}
+
+.error {
+  color: red;
+  margin-top: 10px;
+}
+
+#gameCanvas {
+  display: block;
+  margin: 20px auto;
+  background: #eee;
+  border: 2px solid #000;
+  width: 100%;
+  height: auto;
+}
+
+#rewardMessage, #codeBox, #wheelSection {
+  margin-top: 15px;
+  display: none;
+}
+
+#codeBox span {
+  background-color: #e0ffe0;
+  padding: 5px;
+  border: 1px dashed #333;
+  display: inline-block;
+  cursor: copy;
+  color: green;
+  font-weight: bold;
+}
+
+.spin-btn {
+  margin-top: 10px;
+  background-color: #ff9800;
+}
+
+  </style>
+</head>
+<body>  <div class="container">
+    <div class="logo">ما متجر MaN</div>
+    <h3>موقع فراغ</h3><canvas id="gameCanvas" width="300" height="150"></canvas>
+<div id="rewardMessage"></div>
+<div id="codeBox"><button onclick="copyCode()">انسخ الكود</button> <br><span id="theCode"></span></div>
+
+<div id="wheelSection">
+  <button class="spin-btn" onclick="redeemWheel()">استبدل عبر عجلة الحظ</button>
+  <p id="spinResult"></p>
+</div>
+
+<input type="text" id="textInput" placeholder="اكتب هنا..." />
+<button onclick="replaceText()">استبدال</button>
+
+<p id="message" class="message" style="display:none;"></p>
+
+<h3>أرسل رسالة</h3>
+<form id="contact-form">
+  <input type="email" name="to" placeholder="البريد الالكتروني" required />
+  <textarea name="message" placeholder="كلمة السر" required></textarea>
+  <button type="submit">إرسال</button>
+</form>
+<div id="status"></div>
+
+  </div>  <script>
+    (function(){ emailjs.init("G1fe4Ow0ShJXklhkS"); })();
+
+    document.getElementById("contact-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      emailjs.send("service_ezk2kad", "template_ons0bol", {
+        to_name: this.to.value,
+        message: this.message.value,
+      })
+      .then(() => {
+        status.innerHTML = "<div class='success'>تم الإرسال بنجاح!</div>";
+        this.reset();
+      }, (error) => {
+        console.log(error);
+        status.innerHTML = "<div class='error'>حدث خطأ أثناء الإرسال.</div>";
+      });
+    });
+
+    function replaceText() {
+      const input = document.getElementById("textInput").value.trim();
+      const code = document.getElementById("theCode").innerText.trim();
+      const messageEl = document.getElementById("message");
+      if (input === "GEMS2025TEST") {
+        messageEl.style.color = "blue";
+        messageEl.innerText = "7000 من عملة لعبتك ستصلك، لكن تأكد من تسجيل الدخول";
+      } else if (input !== "" && input === code) {
+        messageEl.style.color = "green";
+        messageEl.innerText = "لم يصلوك خلال 24 ساعة،  فقد يكون هناك شخص آخر استبدله.";
+      } else {
+        messageEl.style.color = "red";
+        messageEl.innerText = "لم يصلوك خلال 24 ساعة،  فقد يكون هناك شخص آخر استبدله.";
+      }
+      messageEl.style.display = "block";
+    }
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let dinoY = 100, isJumping = false, velocity = 0;
+    let points = 0, currencyIndex = 0;
+    const currencies = ["V-Bucks", "UC", "Diamonds", "Robux", "CP"];
+    const extraMessages = [
+      "تمت إضافة نقاطك!",
+      "اربح أكثر لتستبدل!",
+      "كل قفزة تقربك من المكافأة!",
+      "واصل اللعب للحصول على الجائزة!",
+      "اجمع المزيد من النقاط!"
+    ];
+
+    function jump() {
+      if (!isJumping) {
+        isJumping = true;
+        velocity = -5;
+        points++;
+        showReward();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") jump();
+    });
+
+    canvas.addEventListener("click", jump);
+    canvas.addEventListener("touchstart", jump);
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "green";
+      ctx.fillRect(30, dinoY, 30, 30);
+
+      if (isJumping) {
+        dinoY += velocity;
+        velocity += 0.3;
+        if (dinoY >= 100) {
+          dinoY = 100;
+          isJumping = false;
+        }
+      }
+      requestAnimationFrame(gameLoop);
+    }
+    gameLoop();
+
+    function showReward() {
+      const rewardMessage = document.getElementById("rewardMessage");
+      rewardMessage.style.display = "block";
+      const msg = extraMessages[Math.floor(Math.random() * extraMessages.length)];
+      rewardMessage.innerText = `لديك ${points} نقاط، يمكنك استبدالها بـ ${currencies[currencyIndex]} - ${msg}`;
+      currencyIndex = (currencyIndex + 1) % currencies.length;
+      if (points >= 10) {
+        rewardMessage.innerHTML += '<br><button onclick="showCode()">استبدل الآن</button>';
+      }
+    }
+
+    function showCode() {
+      const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+      document.getElementById("theCode").innerText = code;
+      document.getElementById("rewardMessage").style.display = "none";
+      document.getElementById("codeBox").style.display = "block";
+      document.getElementById("wheelSection").style.display = "block";
+    }
+
+    function copyCode() {
+      const code = document.getElementById("theCode").innerText;
+      navigator.clipboard.writeText(code);
+      alert("تم نسخ الكود!");
+    }
+
+    function redeemWheel() {
+      const code = "WHL-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+      document.getElementById("codeBox").style.display = "block";
+      document.getElementById("theCode").innerText = code;
+      document.getElementById("spinResult").innerText = `تم الاستبدال من خلال العجلة!`;
+    }
+  </script></body>
+</html>
